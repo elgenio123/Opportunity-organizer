@@ -1,10 +1,10 @@
 package com.example.test_project.data
 
 import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.example.test_project.data.models.Opportunity
+import com.example.test_project.data.models.OpportunityStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -13,7 +13,7 @@ interface OpportunityDao {
     @Query("SELECT * FROM opportunities ORDER BY status DESC, deadline IS NULL, deadline ASC, createdAt DESC")
     fun observeOpportunities(): Flow<List<Opportunity>>
 
-    @Insert
+    @androidx.room.Insert
     suspend fun insert(opportunity: Opportunity)
 
     @Update
@@ -27,5 +27,10 @@ interface OpportunityDao {
 
     @Query("DELETE FROM opportunities")
     suspend fun deleteAll()
+    
+    @Query("UPDATE opportunities SET category = :newCategory WHERE category = :oldCategory")
+    suspend fun updateCategoryName(oldCategory: String, newCategory: String)
+    
+    @Query("DELETE FROM opportunities WHERE category = :category")
+    suspend fun deleteByCategory(category: String)
 }
-

@@ -5,16 +5,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.example.test_project.data.models.Category
+import com.example.test_project.data.models.Opportunity
 
 @Database(
-    entities = [Opportunity::class],
-    version = 1,
+    entities = [Opportunity::class, Category::class],
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(OpportunityTypeConverters::class)
 abstract class OpportunityDatabase : RoomDatabase() {
 
     abstract fun opportunityDao(): OpportunityDao
+    abstract fun categoryDao(): CategoryDao
 
     companion object {
         @Volatile
@@ -31,8 +34,9 @@ abstract class OpportunityDatabase : RoomDatabase() {
                 context.applicationContext,
                 OpportunityDatabase::class.java,
                 "opportunity-organizer.db"
-            ).build()
+            )
+            .fallbackToDestructiveMigration()
+            .build()
         }
     }
 }
-

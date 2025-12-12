@@ -1,7 +1,8 @@
-package com.example.test_project.data
+package com.example.test_project.data.models
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.example.test_project.data.models.OpportunityStatus
 
 @Entity(tableName = "opportunities")
 data class Opportunity(

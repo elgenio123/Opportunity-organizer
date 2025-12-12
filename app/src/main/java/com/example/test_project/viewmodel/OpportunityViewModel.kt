@@ -1,4 +1,4 @@
-package com.example.test_project
+package com.example.test_project.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -7,11 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-import com.example.test_project.data.Opportunity
+import com.example.test_project.data.models.Opportunity
 import com.example.test_project.data.OpportunityDatabase
-import com.example.test_project.data.OpportunityRepository
-import com.example.test_project.data.OpportunityStatus
+import com.example.test_project.data.repository.OpportunityRepository
+import com.example.test_project.data.models.OpportunityStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,12 +55,15 @@ class OpportunityViewModel(
 
     val uiState: StateFlow<OpportunityUiState> = combine(
         repository.opportunities,
+        repository.categories,
         selectedCategory,
         selectedStatus,
         deadlineAscending
-    ) { opportunities, categoryFilter, statusFilter, isDeadlineAscending ->
-        val categories = opportunities.map { it.category }.distinct().sorted()
-        val categorySummaries = categories.map { category ->
+    ) { opportunities, standaloneCategories, categoryFilter, statusFilter, isDeadlineAscending ->
+        val opportunityCategories = opportunities.map { it.category }.distinct()
+        val allCategoryNames = (standaloneCategories.map { it.name } + opportunityCategories).distinct().sorted()
+        
+        val categorySummaries = allCategoryNames.map { category ->
             val items = opportunities.filter { it.category == category }
             CategorySummary(
                 name = category,
@@ -86,7 +88,7 @@ class OpportunityViewModel(
         OpportunityUiState(
             allOpportunities = opportunities,
             visibleOpportunities = sorted,
-            categories = categories,
+            categories = allCategoryNames,
             categorySummaries = categorySummaries,
             selectedCategory = categoryFilter,
             statusFilter = statusFilter,
@@ -106,9 +108,14 @@ class OpportunityViewModel(
                 if (timePart != null) "$datePart $timePart" else datePart
             } else null
             
+            val trimmedLink = input.link.trim()
+            val normalizedLink = if (!trimmedLink.startsWith("http://") && !trimmedLink.startsWith("https://")) {
+                "https://$trimmedLink"
+            } else trimmedLink
+            
             val opportunity = Opportunity(
                 title = input.title.trim(),
-                link = input.link.trim(),
+                link = normalizedLink,
                 notes = input.notes.trim(),
                 category = input.category.trim(),
                 deadline = deadlineStr,
@@ -151,6 +158,24 @@ class OpportunityViewModel(
             repository.deleteAll()
         }
     }
+    
+    fun createCategory(categoryName: String) {
+        viewModelScope.launch {
+            repository.createCategory(categoryName.trim())
+        }
+    }
+    
+    fun renameCategory(oldName: String, newName: String) {
+        viewModelScope.launch {
+            repository.updateCategoryName(oldName, newName)
+        }
+    }
+    
+    fun deleteCategory(category: String) {
+        viewModelScope.launch {
+            repository.deleteByCategory(category)
+        }
+    }
 
     private fun deadlineComparable(deadline: String?, asc: Boolean): Long {
         val parsed = deadline?.let {
@@ -168,7 +193,7 @@ class OpportunityViewModel(
                 )
                 val database = OpportunityDatabase.getInstance(application.applicationContext)
                 OpportunityViewModel(
-                    OpportunityRepository(database.opportunityDao())
+                    OpportunityRepository(database.opportunityDao(), database.categoryDao())
                 )
             }
         }

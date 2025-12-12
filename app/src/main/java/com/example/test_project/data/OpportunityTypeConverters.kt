@@ -1,6 +1,7 @@
 package com.example.test_project.data
 
 import androidx.room.TypeConverter
+import com.example.test_project.data.models.OpportunityStatus
 
 class OpportunityTypeConverters {
 
@@ -10,4 +11,3 @@ class OpportunityTypeConverters {
     @TypeConverter
     fun toStatus(value: String): OpportunityStatus = OpportunityStatus.valueOf(value)
 }
-
