@@ -44,6 +44,22 @@ fun HomeScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Header section
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = "Track your opportunities",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Stay organized across internships, scholarships, and jobs.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.alpha(0.7f)
+            )
+        }
+
         // Filter row - left-aligned text, right-aligned icon
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -63,22 +79,6 @@ fun HomeScreen(
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-        }
-        
-        // Header section
-        Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = "Track your opportunities",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Stay organized across internships, scholarships, and jobs.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.alpha(0.7f)
-            )
         }
         
         // Opportunities list
