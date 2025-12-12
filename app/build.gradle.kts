@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.test_project"
+    namespace = "com.example.OpportunityOrg"
     compileSdk {
         version = release(36)
     }
