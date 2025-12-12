@@ -282,8 +282,8 @@ fun OpportunityOrganizerApp(
                 // Category is now standalone - it will appear when an opportunity uses it
                 showCreateCategoryDialog = false
             }
-        )
-    }
+                )
+            }
     
     if (showFilterBottomSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
