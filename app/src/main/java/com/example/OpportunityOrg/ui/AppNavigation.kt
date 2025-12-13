@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,7 +59,7 @@ private enum class BottomDestination(
 ) {
     Home("home", "Home", Icons.Filled.Home),
     Categories("categories", "Categories", Icons.Filled.Star),
-    Profile("profile", "Profile", Icons.Filled.Person)
+    Profile("profile", "Settings", Icons.Filled.Settings)
 }
 
 private const val DETAIL_ROUTE = "detail"
@@ -81,6 +82,8 @@ fun AppNavigation(
     val currentRoute = navBackStackEntry?.destination?.route
     val currentTab = BottomDestination.entries.firstOrNull { it.route == currentRoute } ?: BottomDestination.Home
     val inDetails = currentRoute?.startsWith(DETAIL_ROUTE) == true
+    val inSettings = currentTab == BottomDestination.Profile
+
 
     val topBarTitle = when (currentTab) {
         BottomDestination.Home -> "Opportunity Organizer"
@@ -111,7 +114,7 @@ fun AppNavigation(
             )
         },
         floatingActionButton = {
-            if (!inDetails) {
+            if (!inDetails && !inSettings) {
                 FloatingActionButton(
                     onClick = {
                         when (currentTab) {
